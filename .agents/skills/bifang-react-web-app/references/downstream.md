@@ -1,0 +1,14 @@
+---
+name: bifang-react-web-app
+description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web 工程，按独立前端、现有服务或同项目 Go 服务落地环境与运行入口。
+---
+
+# React Web 开发入口
+
+在 React Web 成员运行 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test` 和 `pnpm dev`。本地构建使用 `pnpm build`，制品在 `dist/`。
+
+通过成员的 `.env.development`、`.env.test`、`.env.production` 管理公开配置。自建 Go 服务的传输适配与健康读取入口在 `src/data/api/`。前端服务使用可信接口契约和独立领域模块。
+
+Logo 和 favicon 从项目能力地图的 `ui.identity` 取得。核对 `public/logo.png`、`public/favicon.png` 及应用与 HTML 的引用。
+
+项目启用列表能力时，从本地能力地图打开 `react-web.list-view`，使用成员内的 Mantine `DataGrid` 实施列表与表格。

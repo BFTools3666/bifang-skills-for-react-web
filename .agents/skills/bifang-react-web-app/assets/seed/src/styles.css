@@ -1,0 +1,30 @@
+:root[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+footer {
+  padding: var(--mantine-spacing-md);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+.page-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  overflow-wrap: anywhere;
+}
+.page-shell > * {
+  min-width: 0;
+  max-width: 100%;
+}
