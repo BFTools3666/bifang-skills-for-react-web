@@ -9,6 +9,7 @@
   "capabilities": [
     {
       "id": "react-web.adapter",
+      "keywords": ["React Web", "Vite", "Mantine", "Web 前端"],
       "title": "React Web 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-react-web-app/SKILL.md",
@@ -33,6 +34,7 @@
     },
     {
       "id": "react-web.list-view",
+      "keywords": ["列表页", "数据表格", "DataGrid", "Mantine", "分页"],
       "title": "React Web 列表与表格",
       "phase": "implement",
       "skill": ".agents/skills/web-implement-list-view/SKILL.md",

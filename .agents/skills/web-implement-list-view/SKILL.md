@@ -8,7 +8,7 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 ## 适用边界
 
 - 创建、修改、重构或审查 `projectType=web` 的列表页、数据表格、后台列表或搜索结果页时使用；用户没有写“表格”，但任务实质是检索、浏览或管理重复记录时同样适用。
-- 读取 `ui.foundation` 的通用数据网格规范，再核对 [Web 设计契约](references/design.md)、[Web Mantine 指南](references/mantine-ui-guidelines.md) 和 [数据访问约定](../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md)。复用 Web 工程的 UI、分页和数据模块。
+- 读取 `ui.foundation` 的通用数据网格规范，再核对 [Web 设计契约](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/design.md)、[Web Mantine 指南](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/mantine-ui-guidelines.md) 和 [数据访问约定](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md)。复用 Web 工程的 UI、分页和数据模块。
 - Extension 的 Popup/Options 按扩展宿主的路由与窗口生命周期实施。
 - 先区分远端读取与纯本地集合。纯本地数据继续由真实存储/领域模块拥有，feature 派生筛选、排序和分页投影；同步计算不必包装成 Query，异步本地读取可按既有 Query 模式处理。不要求 BaseURL、GraphQL、HTTP 或远端鉴权，服务端排序与网络恢复项记录有依据的 N/A。
 
@@ -26,7 +26,7 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 
 ### 路由、分页与 Query
 
-- 远端读取按 [列表查询协议强约定](../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md#列表查询协议强约定) 核对列表实际操作与可信服务契约；缓存机制不证明协议符合，缺口如实报告。纯本地集合不构造远端协议。
+- 远端读取按 [列表查询协议强约定](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md#列表查询协议强约定) 核对列表实际操作与可信服务契约；缓存机制不证明协议符合，缺口如实报告。纯本地集合不构造远端协议。
 
 - 复用 `src/pagination/` 的 1-based `page`、`pageSize` 和 `[10, 20, 50, 100]` 契约。外部 cursor/offset 只在 endpoint adapter 映射，不建立页面私有分页标准。
 - Router search 是已应用搜索、筛选、排序、页码和 pageSize 的运行时权威。原始 URL 含任一 owned key 时只采用合法 URL 值并以默认值补齐；完全无 owned key 时才读取按 `listId` 隔离的 sessionStorage 恢复快照。这是单向启动恢复，不是双向状态同步。
@@ -52,7 +52,7 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 
 ## 实施步骤
 
-1. 读取 [offset-list-pattern.md](references/offset-list-pattern.md) 的 Router、页码及本次适用的排序/Query 章节，以及 [checklist.md](references/checklist.md) 的适用性清单；远端排序、网络生命周期和 Query 专属项不强加给同步本地集合。选择与列偏好章节仅在相应能力启用时读取，资产章节只在适配资产时读取。使用 Mantine Table/Pagination 时再读 [mantine-api.md](references/mantine-api.md)。
+1. 读取 [offset-list-pattern.md](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/offset-list-pattern.md) 的 Router、页码及本次适用的排序/Query 章节，以及 [checklist.md](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/checklist.md) 的适用性清单；远端排序、网络生命周期和 Query 专属项不强加给同步本地集合。选择与列偏好章节仅在相应能力启用时读取，资产章节只在适配资产时读取。使用 Mantine Table/Pagination 时再读 [mantine-api.md](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/mantine-api.md)。
 2. 确认下游实际为 React Web，并满足 React 19.2+、`@mantine/core >=9.6.1 <10`、`@tanstack/react-query >=5.102.8 <6`。版本不满足时先按项目依赖规则升级，或实现并测试等价 fallback。
 3. 需要 URL/session 恢复、响应校验、选择裁剪或列迁移时，从 `assets/listPageState.ts`、`assets/listColumnPreferences.ts` 与 `assets/listPageStorage.ts` 选取并适配到项目的共享列表模块。用 `assets/ListPage.contracts.test.ts` 验证纯函数。由消费端经 `src/data/storage/webStorage.ts` 的 `getWebStorage("session"|"local")` 注入 `ListStorage`。持久化解析与迁移放入 `src/data/storage/` 的具名领域模块，按本 Skill 的 key、payload 和 Router 恢复契约绑定并运行产品测试。
 4. 授权包含真实服务接入或 Mock 迁移时，将域 API 部分委托 `$web-connect-http-service`，列表状态与交互契约仍由本 Skill 验收。先接类型化 Router adapter 与数据拥有者的稳定排序，再接适用的 Query/四态/分页，按设计契约补齐默认选择、列宽与列显隐及真实需求中的增强；纯本地集合由本地记录计算投影，不留下假按钮、占位 endpoint 或不可达分支。
@@ -60,4 +60,4 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 
 ## 交付判定
 
-按 [checklist.md](references/checklist.md) 逐项记录“通过（Pass）”“失败（Fail）”或带证据的“不适用（N/A）”。必需项或已触发的条件项失败时不能声称列表页通过；纯审查只报告证据，不修改实现。
+按 [checklist.md](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/checklist.md) 逐项记录“通过（Pass）”“失败（Fail）”或带证据的“不适用（N/A）”。必需项或已触发的条件项失败时不能声称列表页通过；纯审查只报告证据，不修改实现。

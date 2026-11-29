@@ -28,7 +28,7 @@ import.meta.hot?.dispose(() => {
 
 if (root === null) throw new Error("Missing #root element")
 
-if (import.meta.env.VITE_APP_ENV !== "release") {
+if (import.meta.env.DEV) {
   logger.info("application_started", { surface: "web" })
 }
 

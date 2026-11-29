@@ -2,11 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { createAppConfig } from '../src/config/environment.schema.ts';
+import { createAppConfig, isReleaseStage } from '../src/config/environment.schema.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const settings = parseEnv(readFileSync(new URL('../.env.production', import.meta.url), 'utf8'));
-if (settings.VITE_APP_ENV !== 'release') throw new Error('.env.production 须使用 release 环境');
+const stage = process.env.BIFANG_STAGE ?? 'release';
+if (!isReleaseStage(stage)) throw new Error('Web 构建的 BIFANG_STAGE 应为 beta 或 release');
+const profile = '.env.' + stage;
+const settings = parseEnv(readFileSync(new URL('../' + profile, import.meta.url), 'utf8'));
+if (settings.VITE_APP_ENV !== stage) throw new Error(profile + ' 的 VITE_APP_ENV 应为 ' + stage);
 createAppConfig({ appEnv: settings.VITE_APP_ENV, apiBaseUrl: settings.VITE_API_BASE_URL,
   logLevel: settings.VITE_LOG_LEVEL, requestTimeoutMs: settings.VITE_REQUEST_TIMEOUT_MS });
 const publicSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => key.startsWith('VITE_')));
@@ -18,8 +21,8 @@ const time = new Intl.DateTimeFormat('en-CA', {
 const fields = Object.fromEntries(time.map(part => [part.type, part.value]));
 const version = ['year', 'month', 'day', 'hour', 'minute', 'second'].map(key => fields[key]).join('');
 console.log('Web build version ' + version);
-const result = spawnSync('pnpm', ['exec', 'vite', 'build', '--mode', 'production'], {
-  cwd: root, stdio: 'inherit', env: { ...process.env, ...publicSettings, VITE_BUILD_VERSION: version },
+const result = spawnSync('pnpm', ['exec', 'vite', 'build', '--mode', stage], {
+  cwd: root, stdio: 'inherit', env: { ...process.env, ...publicSettings, BIFANG_STAGE: stage, VITE_BUILD_VERSION: version },
 });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { initializeFrontend, locateMember, manifestVersion, readJson, writeJson } from './frontend.mjs';
 
@@ -39,8 +39,9 @@ export function version({ root }) {
   return manifestVersion(locateMember(root, 'web', markers));
 }
 
-export function ship({ root, target }) {
+export function ship({ root, target, stage = 'release' }) {
   if (target !== 'web') throw new Error('Web 交付目标为 web');
   const cwd = locateMember(root, 'web', markers);
-  return { cwd, command: 'pnpm', args: ['run', 'build'], artifact: path.join(cwd, 'dist') };
+  const out = stage === 'beta' && existsSync(path.join(cwd, '.env.beta')) ? 'dist-beta' : 'dist';
+  return { cwd, command: 'pnpm', args: ['run', 'build'], artifact: path.join(cwd, out) };
 }

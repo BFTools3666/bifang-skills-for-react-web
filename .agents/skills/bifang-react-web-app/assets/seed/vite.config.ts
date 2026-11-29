@@ -14,10 +14,11 @@ export default defineConfig(({ mode }) => ({
     react()
   ],
   build: {
+    outDir: mode === "beta" ? "dist-beta" : "dist",
     sourcemap: false,
     rolldownOptions: {
       treeshake:
-        mode === "production"
+        mode === "beta" || mode === "release"
           ? { manualPureFunctions: ["console.debug", "console.info"] }
           : undefined
     }

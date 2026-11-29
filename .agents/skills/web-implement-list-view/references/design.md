@@ -1,6 +1,6 @@
 # 统一 UI 设计契约
 
-本文件以用户提供的《软件 UI-Harness 设计规范》v1.0 为首要设计依据，定义 Harness 及其生成前端的统一设计基座：以语义令牌集中控制视觉，以统一基础组件约束交互，以一致的状态反馈帮助用户完成任务。设计与实施前先读本文件，再按当前宿主读取 [Mantine UI 实现规范](mantine-ui-guidelines.md)。后者负责具体令牌映射、组件用法与验收清单；旧 UI 规则与固化模板统一按本契约修正，独立旧风格资源不再分发或调用。
+本文件以用户提供的《软件 UI-Harness 设计规范》v1.0 为首要设计依据，定义 Harness 及其生成前端的统一设计基座：以语义令牌集中控制视觉，以统一基础组件约束交互，以一致的状态反馈帮助用户完成任务。设计与实施前先读本文件，再按当前宿主读取 [Mantine UI 实现规范](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/mantine-ui-guidelines.md)。后者负责具体令牌映射、组件用法与验收清单；旧 UI 规则与固化模板统一按本契约修正，独立旧风格资源不再分发或调用。
 
 ## 适用与归属
 
@@ -45,7 +45,7 @@
 
 行单选/多选、全选当前页、半选、清空和数量摘要共用稳定业务身份；跨页选择必须明确范围和失效规则，不能让“全选”暗指服务器全部记录。固定列、行展开、单元格编辑、无限滚动与列顺序拖拽按需求增加。列宽调整与列顺序拖拽是不同交互，不相互替代；分页继续复用现有集合契约。
 
-排序与筛选由真实查询契约决定，排序状态按既有 URL/恢复规则保留；列显隐默认保留偏好，列宽按配置决定是否保存。偏好按项目、用户/组织与列表隔离，payload 携带 Schema 版本，校验损坏值并在存储失败时安全回退；缓存不能成为第二份查询状态，不默认缓存业务记录或凭据。数据与存储细则见 [数据访问规范](../../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md)。
+排序与筛选由真实查询契约决定，排序状态按既有 URL/恢复规则保留；列显隐默认保留偏好，列宽按配置决定是否保存。偏好按项目、用户/组织与列表隔离，payload 携带 Schema 版本，校验损坏值并在存储失败时安全回退；缓存不能成为第二份查询状态，不默认缓存业务记录或凭据。数据与存储细则见 [数据访问规范](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md)。
 
 ## 反馈与适配
 

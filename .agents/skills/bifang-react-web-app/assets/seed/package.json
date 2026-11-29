@@ -10,7 +10,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "vite --mode development",
+    "dev": "vite --mode dev",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
     "routes:generate": "tsr generate",
