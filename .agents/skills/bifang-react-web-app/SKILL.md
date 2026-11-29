@@ -5,6 +5,7 @@ description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web �
 
 # React Web 工程接线
 
+- [共用 React 标准](../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md) 定义组件、状态与验证。Vite 工程使用下列接线。
 - 创建选择 `react-web.adapter`。下游 Web 成员为 `<projectId>_web`，前端依赖在此目录安装。
 - Logo 和 favicon 由 Harness `ui.identity` 提供，在成员的 `public/logo.png` 与 `public/favicon.png` 接线。
 - 需要列表、数据表格或搜索结果页时，选择 [`react-web.list-view`](../web-implement-list-view/SKILL.md)，复用成员内的 Mantine `DataGrid`。

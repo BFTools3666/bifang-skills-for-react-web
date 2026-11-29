@@ -133,7 +133,7 @@
 - 客户端校验只改善交互，服务端校验仍是权威。首次提交失败时聚焦首个无效字段或有名称的错误摘要；输入过程不反复抢焦点。错误与字段通过可访问描述关联，只把已校验的服务端错误码映射为本地化文案。
 - 提交期间防止重复动作；失败保留输入、草稿和可恢复错误，成功后才按明确交互更新表单基准或清空。后台 Query 刷新不能覆盖用户正在编辑的值，取消请求不能被宣称为撤销服务端写入。
 - 只有存在真实未保存修改和丢失风险时才接入 Router 导航阻断，并明确站内导航、刷新/关闭的覆盖边界；不能用一个自定义弹窗声称覆盖全部浏览器离开路径。拒绝离开保留草稿，保存成功后解除阻断。
-- mutation 的重试、缓存失效和乐观回滚遵循 [`DATA_ACCESS.md`](../../web-review-api-contract/references/data-access.md) §2.6；真实表单测试覆盖 Enter、校验失败焦点、提交防重、服务端失败保留输入和成功反馈。
+- mutation 的重试、缓存失效和乐观回滚遵循 [`DATA_ACCESS.md`](../../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md) §2.6；真实表单测试覆盖 Enter、校验失败焦点、提交防重、服务端失败保留输入和成功反馈。
 
 ### 5.3 内容、导航与数据
 
@@ -144,7 +144,7 @@
 
 ### 5.4 React Web 重复记录视图
 
-- `projectType=web` 的列表页、数据表格、后台列表或搜索结果页同时调用 `$web-implement-list-view`；该 Skill 只编排本文和 [`DATA_ACCESS.md`](../../web-review-api-contract/references/data-access.md) 的当前事实，不建立第二套 UI 或分页规范。
+- `projectType=web` 的列表页、数据表格、后台列表或搜索结果页同时调用 `$web-implement-list-view`；该 Skill 只编排本文和 [`DATA_ACCESS.md`](../../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md) 的当前事实，不建立第二套 UI 或分页规范。
 - 先根据真实信息结构选择 Table、卡片列表或搜索结果；只有二维关系确实需要行列语义时才使用 Mantine Table，不为命中 Skill 强制改为表格。
 - 首次 loading、后台刷新、筛选无结果、全局无数据、可重试错误与终态错误分别表达；纯翻页 placeholder 只读，选择、分页、批量和行内副作用在旧内容上禁用。
 - 可见结果范围、总数、刷新、错误和选择反馈使用稳定的 live region，不因同一状态的组件重渲染重复播报。分页 landmark、页码、上/下页和每页数量具有本地化可访问名称。
@@ -227,7 +227,7 @@ Web 页面采用以下三类布局，不把同一种居中 Hero 复制到所有�
 - 全局 theme 固定由 `src/app/theme.ts` 导出，并由 `src/app/AppProviders.tsx` 的根 `MantineProvider` 消费；不要在 route 或 feature 内重建 Provider。
 - 页面主体下限为 `320px`，不依赖固定高度垂直居中。sticky 区域不得遮挡焦点或错误；路由切换后标题与焦点策略可理解。
 - route 文件只声明路由契约，页面布局和状态组件留在 feature。跨页面重复的 PageShell、状态面板或 SectionHeader 出现真实复用后再提取。
-- 浏览或管理重复记录的页面按 §5.4 调用 `$web-implement-list-view`，路由状态、Query 数据与分页的详细所有权以 [`DATA_ACCESS.md`](../../web-review-api-contract/references/data-access.md) 为准。
+- 浏览或管理重复记录的页面按 §5.4 调用 `$web-implement-list-view`，路由状态、Query 数据与分页的详细所有权以 [`DATA_ACCESS.md`](../../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md) 为准。
 - CSS Modules 和 Mantine CSS variables 承担复杂布局；不要在全局 `styles.css` 为业务页面不断追加类名和品牌常量。
 - 当前单包只保留站点入口、路由与资源，不增加第二宿主。
 

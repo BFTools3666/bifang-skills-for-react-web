@@ -8,7 +8,7 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 ## 适用边界
 
 - 创建、修改、重构或审查 `projectType=web` 的列表页、数据表格、后台列表或搜索结果页时使用；用户没有写“表格”，但任务实质是检索、浏览或管理重复记录时同样适用。
-- 读取 `ui.foundation` 的通用数据网格规范，再核对 [Web 设计契约](references/design.md)、[Web Mantine 指南](references/mantine-ui-guidelines.md) 和 [数据访问约定](../web-review-api-contract/references/data-access.md)。复用 Web 工程的 UI、分页和数据模块。
+- 读取 `ui.foundation` 的通用数据网格规范，再核对 [Web 设计契约](references/design.md)、[Web Mantine 指南](references/mantine-ui-guidelines.md) 和 [数据访问约定](../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md)。复用 Web 工程的 UI、分页和数据模块。
 - Extension 的 Popup/Options 按扩展宿主的路由与窗口生命周期实施。
 - 先区分远端读取与纯本地集合。纯本地数据继续由真实存储/领域模块拥有，feature 派生筛选、排序和分页投影；同步计算不必包装成 Query，异步本地读取可按既有 Query 模式处理。不要求 BaseURL、GraphQL、HTTP 或远端鉴权，服务端排序与网络恢复项记录有依据的 N/A。
 
@@ -26,7 +26,7 @@ description: 为 React Web 下游创建、修改、重构或审查 Mantine 列�
 
 ### 路由、分页与 Query
 
-- 远端读取按 [列表查询协议强约定](../web-review-api-contract/references/data-access.md#列表查询协议强约定) 核对列表实际操作与可信服务契约；缓存机制不证明协议符合，缺口如实报告。纯本地集合不构造远端协议。
+- 远端读取按 [列表查询协议强约定](../../../../bifang-skills-for-react/.agents/skills/web-review-api-contract/references/data-access.md#列表查询协议强约定) 核对列表实际操作与可信服务契约；缓存机制不证明协议符合，缺口如实报告。纯本地集合不构造远端协议。
 
 - 复用 `src/pagination/` 的 1-based `page`、`pageSize` 和 `[10, 20, 50, 100]` 契约。外部 cursor/offset 只在 endpoint adapter 映射，不建立页面私有分页标准。
 - Router search 是已应用搜索、筛选、排序、页码和 pageSize 的运行时权威。原始 URL 含任一 owned key 时只采用合法 URL 值并以默认值补齐；完全无 owned key 时才读取按 `listId` 隔离的 sessionStorage 恢复快照。这是单向启动恢复，不是双向状态同步。
