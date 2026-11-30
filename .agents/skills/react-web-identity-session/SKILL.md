@@ -1,5 +1,5 @@
 ---
-name: react-web-auth-session
+name: react-web-identity-session
 description: 在 React Web 成员中按已确认的认证接口接入登录、退出及会话恢复，复用共用 React 身份会话 Skill。
 ---
 

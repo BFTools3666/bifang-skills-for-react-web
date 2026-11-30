@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, ship, validateOptions, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
+import { check, inspectBackend, renderBackend, ship, validateOptions, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = pathToFileURL(path.resolve(
@@ -19,8 +19,9 @@ const skillResource = (id, relative) => {
 test('react-web validateOptions, detect, check, version and stage-aware ship', async t => {
   const identity = { projectId: 'portal', nameZh: '门户', nameEn: 'Portal' };
   const plan = { steps: [] };
-  await assert.rejects(validateOptions({ options: { serverMode: 'existing' }, plan, identity, skillResource }), /需要 devBaseUrl/u);
-  const ok = await validateOptions({ options: { serverMode: 'none', primaryColor: '#112233' }, plan, identity, skillResource });
+  const backend = { serverMode: 'none', baseUrls: {} };
+  await assert.rejects(validateOptions({ options: { serverMode: 'existing' }, backend, plan, identity, skillResource }), /未知前端选项/u);
+  const ok = await validateOptions({ options: { primaryColor: '#112233' }, backend, plan, identity, skillResource });
   assert.equal(ok.color, '#112233');
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-react-web-test-'));
@@ -48,6 +49,14 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
   assert.equal(checked.host, 'vite');
   assert.equal(checked.unit.reporter, 'vitest-json');
   assert.equal(await version({ root: dir, skillResource }), '1.4.0');
+
+  assert.deepEqual(await inspectBackend({ root: dir, skillResource }), { connected: false, baseUrls: {}, sources: {} });
+  const [env] = await renderBackend({ root: dir, baseUrls: { beta: 'https://beta.example.test' }, skillResource });
+  assert.deepEqual(env, { path: '.env.beta', content: 'VITE_API_BASE_URL=https://beta.example.test\n' });
+  fs.writeFileSync(path.join(dir, env.path), env.content);
+  assert.deepEqual(await inspectBackend({ root: dir, skillResource }),
+    { connected: true, baseUrls: { beta: 'https://beta.example.test' }, sources: { beta: '.env.beta' } });
+  assert.deepEqual(checked.ready, { package: false });
 
   const betaShip = await ship({ root: dir, target: 'web', stage: 'beta', skillResource });
   assert.equal(path.basename(betaShip.artifact), 'dist-beta');

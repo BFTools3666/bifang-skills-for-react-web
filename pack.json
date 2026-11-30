@@ -28,7 +28,9 @@
         "initialize": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "check": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "detect": ".agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs",
-        "version": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs"
+        "version": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
+        "inspectBackend": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
+        "renderBackend": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
         "assets",
@@ -42,7 +44,7 @@
       "keywords": ["身份认证", "登录", "退出登录", "会话恢复"],
       "title": "React Web 身份认证接入",
       "phase": "implement",
-      "skill": ".agents/skills/react-web-auth-session/SKILL.md",
+      "skill": ".agents/skills/react-web-identity-session/SKILL.md",
       "requires": [
         "react-web.adapter",
         "react.auth-session"

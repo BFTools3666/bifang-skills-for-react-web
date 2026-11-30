@@ -14,4 +14,4 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 - 在成员目录使用 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`、`pnpm dev`。创建保留空的产品路由、主题和语言骨架，可在此基础上接入需求。
 - `pnpm build` 输出静态 `dist/`，显示的构建时刻为上海时区 `YYMMDDHHMMSS`。Git 发布版本取该成员 `package.json.version`。
 
-在 [Harness 创建表单](https://github.com/BFTools3666/bifang-harness/blob/main/.agents/skills/bifang-workflow-forms/SKILL.md) 中读取浏览器平台和起步能力，并分别填写 Web 的后端与界面主色。框架接线读取 `adapterOptions.react-web`，沿用旧创建请求时也可读取 `developmentBaseUrl`。
+在 [Harness 创建表单](https://github.com/BFTools3666/bifang-harness/blob/main/.agents/skills/bifang-workflow-forms/SKILL.md) 中读取浏览器平台和起步能力，并分别填写 Web 的后端与界面主色。端侧参数读取 `adapterOptions.react-web`，后端接入方式与地址由 Harness 统一校验后传入。

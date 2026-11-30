@@ -16,7 +16,15 @@ export async function validateOptions(context) {
   return validateFrontendOptions(context);
 }
 
-export const validateBackendOptions = validateOptions;
+export async function inspectBackend({ root, skillResource }) {
+  const { inspectFrontendBackend } = await sharedFrontend(skillResource);
+  return inspectFrontendBackend(root, 'web', 'VITE', markers);
+}
+
+export async function renderBackend({ root, baseUrls, skillResource }) {
+  const { renderFrontendBackend } = await sharedFrontend(skillResource);
+  return renderFrontendBackend(root, 'web', 'VITE', markers, baseUrls);
+}
 
 export async function initialize(context) {
   const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
@@ -47,11 +55,12 @@ export async function check({ root, skillResource }) {
     throw new Error('需要 React/Vite Web 成员');
   }
   const cwd = path.relative(root, member).split(path.sep).join('/') || '.';
-  return { member: cwd, host: 'vite',
+  return { member: cwd, host: 'vite', packageManager: 'pnpm',
     ...(typeof manifest.scripts?.dev === 'string' && manifest.scripts.dev.trim() ? { workspace: { technologies: ['React', 'TypeScript', 'Vite', 'Mantine'],
       development: [{ id: 'web', cwd, command: 'pnpm', args: ['run', 'dev'] }],
     } } : {}),
     unit: { cwd, command: 'pnpm', args: ['run', 'test', '--reporter=json'], reporter: 'vitest-json' },
+    ...(typeof manifest.scripts?.build === 'string' && manifest.scripts.build.trim() ? {} : { ready: { package: false } }),
   };
 }
 
