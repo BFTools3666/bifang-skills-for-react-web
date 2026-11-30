@@ -21,8 +21,13 @@ const time = new Intl.DateTimeFormat('en-CA', {
 const fields = Object.fromEntries(time.map(part => [part.type, part.value]));
 const version = ['year', 'month', 'day', 'hour', 'minute', 'second'].map(key => fields[key]).join('');
 console.log('Web build version ' + version);
-const result = spawnSync('pnpm', ['exec', 'vite', 'build', '--mode', stage], {
-  cwd: root, stdio: 'inherit', env: { ...process.env, ...publicSettings, BIFANG_STAGE: stage, VITE_BUILD_VERSION: version },
+const args = ['exec', 'vite', 'build', '--mode', stage];
+const windows = process.platform === 'win32';
+// The stage is validated above. Windows needs a shell for pnpm.cmd.
+const command = windows ? ['pnpm', ...args].join(' ') : 'pnpm';
+const result = spawnSync(command, windows ? [] : args, {
+  cwd: root, stdio: 'inherit', shell: windows,
+  env: { ...process.env, ...publicSettings, BIFANG_STAGE: stage, VITE_BUILD_VERSION: version },
 });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
