@@ -1,13 +1,13 @@
 ---
 name: web-implement-list-view
-description: 为 React Web 下游创建、修改、重构或审查 Mantine 列表页、数据表格、后台列表与搜索结果页。使用 Web 工程的 DataGrid、路由恢复、Query 分页和列表验证。适用于 projectType=web。
+description: 为 React Web 下游创建、修改、重构或审查 Mantine 列表页、数据表格、后台列表与搜索结果页。使用 Web 工程的 DataGrid、路由恢复、Query 分页和列表验证。适用于 react-web.adapter 成员。
 ---
 
-# Web Harness：实施 React 列表页
+# 实施 React Web 列表页
 
 ## 适用边界
 
-- 创建、修改、重构或审查 `projectType=web` 的列表页、数据表格、后台列表或搜索结果页时使用；用户没有写“表格”，但任务实质是检索、浏览或管理重复记录时同样适用。
+- 创建、修改、重构或审查 `react-web.adapter`（React Web）的列表页、数据表格、后台列表或搜索结果页时使用；用户没有写“表格”，但任务实质是检索、浏览或管理重复记录时同样适用。
 - 读取 `ui.foundation` 的通用数据网格规范，再核对 [Web 设计契约](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/design.md)、[Web Mantine 指南](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/mantine-ui-guidelines.md) 和 [数据访问约定](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md)。复用 Web 工程的 UI、分页和数据模块。
 - Extension 的 Popup/Options 按扩展宿主的路由与窗口生命周期实施。
 - 先区分远端读取与纯本地集合。纯本地数据继续由真实存储/领域模块拥有，feature 派生筛选、排序和分页投影；同步计算不必包装成 Query，异步本地读取可按既有 Query 模式处理。不要求 BaseURL、GraphQL、HTTP 或远端鉴权，服务端排序与网络恢复项记录有依据的 N/A。

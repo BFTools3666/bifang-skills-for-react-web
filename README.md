@@ -8,14 +8,15 @@
 - [Mantine 列表与表格](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/SKILL.md)，按需选择 `react-web.list-view`。
 - [构建与交付](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/bifang-build-react-web/SKILL.md)
 
-本包源自 [Web / Extension Harness 模板](https://github.com/BFTools3666/bifang-web-extension-harness-template/tree/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1)。源码保留原有中英文许可。
+本包源自 [Web / Extension Harness 模板](https://github.com/BFTools3666/bifang-web-extension-harness-template/tree/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1)。
 
 ## 在 Harness 中使用
 
 在 [bifang-harness](https://github.com/BFTools3666/bifang-harness) 检出目录执行。
 
 ```sh
-node scripts/harness.mjs packs sync
-node scripts/harness.mjs discover --pack react-web
-node scripts/harness.mjs load --select react-web.adapter
+node scripts/harness.mjs packs sync --pack react-web
+# 使用返回的 cache 路径作为 --cache-dir（查看全量地图时运行 packs sync）
+node scripts/harness.mjs discover --pack react-web --cache-dir "$pack_cache"
+node scripts/harness.mjs load --select react-web.adapter --cache-dir "$pack_cache"
 ```

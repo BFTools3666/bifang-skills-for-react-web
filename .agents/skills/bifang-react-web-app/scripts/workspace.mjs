@@ -1,13 +1,26 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { initializeFrontend, locateMember, manifestVersion, readJson, writeJson } from './frontend.mjs';
+import { fileURLToPath } from 'node:url';
 
+const assets = fileURLToPath(new URL('../assets/', import.meta.url));
 const markers = ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx'];
 const entities = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const escapeHtml = value => value.replace(/[&<>"']/gu, symbol => entities.get(symbol));
 
-export function initialize(context) {
-  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'web', 'VITE');
+async function sharedFrontend(skillResource) {
+  return import(skillResource('react.foundation', 'scripts/frontend.mjs').href);
+}
+
+export async function validateOptions(context) {
+  const { validateFrontendOptions } = await sharedFrontend(context.skillResource);
+  return validateFrontendOptions(context);
+}
+
+export const validateBackendOptions = validateOptions;
+
+export async function initialize(context) {
+  const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
+  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'web', 'VITE', assets);
   const publicDirectory = path.join(member, 'public');
   mkdirSync(publicDirectory, { recursive: true });
   for (const name of ['logo.png', 'favicon.png']) {
@@ -26,7 +39,8 @@ export function initialize(context) {
   return { member: id, serverMode };
 }
 
-export function check({ root }) {
+export async function check({ root, skillResource }) {
+  const { locateMember, readJson } = await sharedFrontend(skillResource);
   const member = locateMember(root, 'web', markers);
   const manifest = readJson(member, 'package.json');
   if (!manifest.devDependencies?.vite || !manifest.dependencies?.react || manifest.manifest) {
@@ -41,12 +55,14 @@ export function check({ root }) {
   };
 }
 
-export function version({ root }) {
+export async function version({ root, skillResource }) {
+  const { locateMember, manifestVersion } = await sharedFrontend(skillResource);
   return manifestVersion(locateMember(root, 'web', markers));
 }
 
-export function ship({ root, target, stage = 'release' }) {
+export async function ship({ root, target, stage = 'release', skillResource }) {
   if (target !== 'web') throw new Error('Web 交付目标为 web');
+  const { locateMember } = await sharedFrontend(skillResource);
   const cwd = locateMember(root, 'web', markers);
   const out = stage === 'beta' && existsSync(path.join(cwd, '.env.beta')) ? 'dist-beta' : 'dist';
   return { cwd, command: 'pnpm', args: ['run', 'build'], artifact: path.join(cwd, out) };

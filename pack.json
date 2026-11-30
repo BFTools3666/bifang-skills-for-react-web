@@ -9,7 +9,7 @@
   "capabilities": [
     {
       "id": "react-web.adapter",
-      "keywords": ["React Web", "Vite", "Mantine", "Web 前端"],
+      "keywords": ["React Web", "Vite", "Mantine", "Web 前端", "网站", "管理后台"],
       "title": "React Web 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-react-web-app/SKILL.md",
@@ -22,13 +22,17 @@
         "react-web.build"
       ],
       "projectEntry": true,
+      "memberSuffix": "web",
+      "workspaceLayout": "flat",
       "hooks": {
         "initialize": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "check": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
+        "detect": ".agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs",
         "version": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
         "assets",
+        "references/downstream.md",
         "scripts"
       ],
       "downstreamSkill": "references/downstream.md"
@@ -58,6 +62,7 @@
     },
     {
       "id": "react-web.build",
+      "keywords": ["Vite 构建", "静态产物", "dist", "Web 打包"],
       "title": "构建 Vite Web 静态制品",
       "phase": "deliver",
       "skill": ".agents/skills/bifang-build-react-web/SKILL.md",
