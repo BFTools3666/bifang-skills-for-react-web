@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "title": "React Web 生产构建",
+  "title": "React Web 静态站点构建",
   "targetPrompt": "确认本次构建 Web 静态站点",
   "targets": [
     {
       "value": "web",
       "label": "Vite 静态站点",
       "workflow": "ship",
-      "guidance": "生成该 Web 成员的 dist 目录，按正式站点的路径验证入口和资源加载。"
+      "guidance": "beta 生成 dist-beta，release 生成 dist。按本次部署路径验证入口和资源加载。"
     }
   ],
   "confirmations": [
     "回填站点部署基址，以及该项目需要的 SPA 路由回退规则。",
-    "从项目权威配置核对生产 API BaseURL 和公开的构建变量。"
+    "从 .env.beta 或 .env.release 核对本次 API BaseURL 和公开的构建变量。沿用旧入口的项目以实际输出目录为准。"
   ]
 }
