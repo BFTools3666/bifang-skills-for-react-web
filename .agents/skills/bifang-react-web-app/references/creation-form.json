@@ -3,7 +3,6 @@
   "title": "React Web 起步能力",
   "sharedFields": {
     "backend": {
-      "stageAddresses": true,
       "preferWorkspaceGo": true
     },
     "primaryColor": true
