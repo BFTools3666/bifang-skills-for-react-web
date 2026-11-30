@@ -32,7 +32,13 @@ export function check({ root }) {
   if (!manifest.devDependencies?.vite || !manifest.dependencies?.react || manifest.manifest) {
     throw new Error('需要 React/Vite Web 成员');
   }
-  return { member: path.relative(root, member) || '.', host: 'vite' };
+  const cwd = path.relative(root, member).split(path.sep).join('/') || '.';
+  return { member: cwd, host: 'vite',
+    ...(typeof manifest.scripts?.dev === 'string' && manifest.scripts.dev.trim() ? { workspace: { technologies: ['React', 'TypeScript', 'Vite', 'Mantine'],
+      development: [{ id: 'web', cwd, command: 'pnpm', args: ['run', 'dev'] }],
+    } } : {}),
+    unit: { cwd, command: 'pnpm', args: ['run', 'test', '--reporter=json'], reporter: 'vitest-json' },
+  };
 }
 
 export function version({ root }) {

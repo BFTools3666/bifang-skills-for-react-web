@@ -13,6 +13,7 @@
       "title": "React Web 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-react-web-app/SKILL.md",
+      "creationForm": "references/creation-form.json",
       "requires": [
         "ui.identity",
         "react.foundation"

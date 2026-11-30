@@ -13,4 +13,4 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 - 在成员目录使用 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`、`pnpm dev`。创建保留空的产品路由、主题和语言骨架，可在此基础上接入需求。
 - `pnpm build` 输出静态 `dist/`，显示的构建时刻为上海时区 `YYMMDDHHMMSS`。Git 发布版本取该成员 `package.json.version`。
 
-在 `adapterOptions.react-web` 提供 `description`、`descriptionZh`、`primaryColor`、`serverMode` 及适用阶段的 `devBaseUrl`、`testBaseUrl`、`betaBaseUrl`、`releaseBaseUrl`。沿用旧创建请求时可读取 `developmentBaseUrl`。
+用 `form add --select react-web.adapter` 读取浏览器平台、应用展示和依赖服务的具体字段。框架接线读取 `adapterOptions.react-web`。沿用旧创建请求时可读取 `developmentBaseUrl`。
