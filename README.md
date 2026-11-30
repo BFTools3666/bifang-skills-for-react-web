@@ -4,6 +4,7 @@
 
 - [能力登记](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/pack.json)
 - [工程接线](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/bifang-react-web-app/SKILL.md)
+- [身份认证接入](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/react-web-auth-session/SKILL.md)，按需选择 `react-web.identity-session` 并按已确认的认证接口实施。
 - [Mantine 列表与表格](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/SKILL.md)，按需选择 `react-web.list-view`。
 - [构建与交付](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/bifang-build-react-web/SKILL.md)
 

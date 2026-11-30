@@ -14,3 +14,5 @@ description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web �
 Logo 和 favicon 从项目能力地图的 `ui.identity` 取得。核对 `public/logo.png`、`public/favicon.png` 及应用与 HTML 的引用。
 
 项目启用列表能力时，从本地能力地图打开 `react-web.list-view`，使用成员内的 Mantine `DataGrid` 实施列表与表格。
+
+项目启用身份认证接入时，从本地能力地图打开 `react-web.identity-session`，按已确认的认证接口实现登录和会话。

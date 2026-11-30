@@ -34,6 +34,17 @@
       "downstreamSkill": "references/downstream.md"
     },
     {
+      "id": "react-web.identity-session",
+      "keywords": ["身份认证", "登录", "退出登录", "会话恢复"],
+      "title": "React Web 身份认证接入",
+      "phase": "implement",
+      "skill": ".agents/skills/react-web-auth-session/SKILL.md",
+      "requires": [
+        "react-web.adapter",
+        "react.auth-session"
+      ]
+    },
+    {
       "id": "react-web.list-view",
       "keywords": ["列表页", "数据表格", "DataGrid", "Mantine", "分页"],
       "title": "React Web 列表与表格",
