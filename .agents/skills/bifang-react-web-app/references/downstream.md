@@ -7,7 +7,7 @@ description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web �
 
 组件、状态与验证遵循 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)。
 
-在 React Web 成员运行 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test` 和 `pnpm dev`。本地构建使用 `pnpm build`，制品在 `dist/`。
+在 React Web 成员运行 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test` 和 `pnpm dev`。源码发布后，通过 Harness `build` 构建静态站点并获取最终交付目录。
 
 通过成员的 `.env.dev`、`.env.test`、`.env.beta`、`.env.release` 管理公开配置。联机应用分别配置 beta 与正式服务。自建 Go 服务的传输适配与健康读取入口在 `src/data/api/`。前端服务使用可信接口契约和独立领域模块。
 

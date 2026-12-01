@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -73,6 +73,18 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
   if (target !== 'web') throw new Error('Web 交付目标为 web');
   const { locateMember } = await sharedFrontend(skillResource);
   const cwd = locateMember(root, 'web', markers);
-  const out = stage === 'beta' && existsSync(path.join(cwd, '.env.beta')) ? 'dist-beta' : 'dist';
+  if (stage === 'test' && !existsSync(path.join(cwd, '.env.test'))) throw new Error('Web test 构建需要 .env.test');
+  const out = stage === 'test' ? 'dist-test' : stage === 'beta' && existsSync(path.join(cwd, '.env.beta')) ? 'dist-beta' : 'dist';
   return { cwd, command: 'pnpm', args: ['run', 'build'], artifact: path.join(cwd, out) };
+}
+
+export function collectArtifacts({ route }) {
+  const directory = route.artifact;
+  if (!lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error('Web 构建缺少静态目录：' + directory);
+  }
+  const index = path.join(directory, 'index.html');
+  const entry = lstatSync(index, { throwIfNoEntry: false });
+  if (!entry?.isFile() || !entry.size) throw new Error('Web 构建缺少有效的入口：' + index);
+  return [directory];
 }

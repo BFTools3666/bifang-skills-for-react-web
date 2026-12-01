@@ -1,5 +1,6 @@
 /node_modules/
 /dist/
+/dist-test/
 /dist-beta/
 /src/routeTree.gen.ts
 .env.local

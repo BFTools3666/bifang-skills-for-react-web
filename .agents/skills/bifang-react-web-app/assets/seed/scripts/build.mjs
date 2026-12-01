@@ -2,11 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { createAppConfig, isReleaseStage } from '../src/config/environment.schema.ts';
+import { createAppConfig } from '../src/config/environment.schema.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const stage = process.env.BIFANG_STAGE ?? 'release';
-if (!isReleaseStage(stage)) throw new Error('Web 构建的 BIFANG_STAGE 应为 beta 或 release');
+if (!['test', 'beta', 'release'].includes(stage)) throw new Error('Web 构建的 BIFANG_STAGE 应为 test、beta 或 release');
 const profile = '.env.' + stage;
 const settings = parseEnv(readFileSync(new URL('../' + profile, import.meta.url), 'utf8'));
 if (settings.VITE_APP_ENV !== stage) throw new Error(profile + ' 的 VITE_APP_ENV 应为 ' + stage);

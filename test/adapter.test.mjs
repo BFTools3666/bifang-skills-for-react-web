@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, inspectBackend, renderBackend, ship, validateOptions, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
+import { check, collectArtifacts, inspectBackend, renderBackend, ship, validateOptions, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = pathToFileURL(path.resolve(
@@ -58,8 +58,22 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
     { connected: true, baseUrls: { beta: 'https://beta.example.test' }, sources: { beta: '.env.beta' } });
   assert.deepEqual(checked.ready, { package: false });
 
+  await assert.rejects(ship({ root: dir, target: 'web', stage: 'test', skillResource }), /需要 .env.test/u);
+  fs.writeFileSync(path.join(dir, '.env.test'), 'VITE_APP_ENV=test\n');
+  assert.equal(path.basename((await ship({ root: dir, target: 'web', stage: 'test', skillResource })).artifact), 'dist-test');
   const betaShip = await ship({ root: dir, target: 'web', stage: 'beta', skillResource });
   assert.equal(path.basename(betaShip.artifact), 'dist-beta');
   const releaseShip = await ship({ root: dir, target: 'web', stage: 'release', skillResource });
   assert.equal(path.basename(releaseShip.artifact), 'dist');
+  fs.rmSync(path.join(dir, '.env.beta'));
+  const legacy = await ship({ root: dir, target: 'web', stage: 'beta', skillResource });
+  assert.equal(legacy.artifact, releaseShip.artifact);
+
+  assert.throws(() => collectArtifacts({ route: betaShip }), /缺少静态目录/u);
+  fs.mkdirSync(betaShip.artifact);
+  const entry = path.join(betaShip.artifact, 'index.html');
+  fs.writeFileSync(entry, '');
+  assert.throws(() => collectArtifacts({ route: betaShip }), /缺少有效的入口/u);
+  fs.writeFileSync(entry, '<!doctype html>');
+  assert.deepEqual(collectArtifacts({ route: betaShip }), [betaShip.artifact]);
 });

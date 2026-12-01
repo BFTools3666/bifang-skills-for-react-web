@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
     react()
   ],
   build: {
-    outDir: mode === "beta" ? "dist-beta" : "dist",
+    outDir: ["test", "beta"].includes(mode) ? "dist-" + mode : "dist",
     sourcemap: false,
     rolldownOptions: {
       treeshake:
