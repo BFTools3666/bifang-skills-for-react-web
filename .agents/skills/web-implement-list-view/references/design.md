@@ -6,7 +6,7 @@
 
 - 适用于 React Web 与 Extension 的业务页面、组件和界面入口。生成 Workspace 时，根保留本契约作为设计入口，每个前端成员各自继承；具体主题归成员，不在根另建主题或共享产品 UI 源码。
 - 本契约由《软件 UI-Harness 设计规范》v1.0 转译而来，采用其组件复用、语义分级、Token 单一来源和全局一致性原则。原文的示例色值、可选工具与业务动作不是产品事实或依赖安装指令。
-- 产品目标与已选功能归唯一 PRD；项目身份与品牌归 `.harness/project.json`；实际视觉值归当前成员唯一 theme。已确认产品设计在这些边界内细化本契约，硬规则例外按 [工程规则](https://github.com/BFTools3666/bifang-web-extension-harness-template/blob/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1/docs/ENGINEERING_RULES.md) 记录。
+- 产品目标与已选功能归唯一 PRD；项目身份与品牌归 `.harness/project.json`；实际视觉值归当前成员唯一 theme。已确认产品设计在这些边界内细化本契约，硬规则例外在项目工程记录（ADR）中写明范围、验证与恢复条件。
 - 设计、原型和固化模板只消费本契约与当前宿主规范；不保留另一套风格入口或自动补装链。
 
 ## 视觉方向

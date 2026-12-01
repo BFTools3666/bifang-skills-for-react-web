@@ -60,6 +60,7 @@
       "requires": [
         "react-web.adapter",
         "react.api-contract",
+        "react.list-page",
         "ui.foundation"
       ]
     },

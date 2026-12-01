@@ -2,7 +2,7 @@
 
 组织导航子项只随已选操作存在：完整协作预设提供组织设置、成员管理和角色管理，本人邀请在切换组织弹窗处理；明确收敛为账号核心且未选管理或协作时，不显示整个组织管理分组，不补回已取消的入口。账号、自有组织、有效成员及个人设置仍保留。
 
-本文档是 Bifang Web Harness Template 及其下游 Mantine 界面的唯一详细实现规范。[统一 UI 设计契约](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/design.md) 以用户提供的规范为首要设计依据，拥有设计方向与样式分层；本文负责具体落地，旧建议与其冲突时以设计契约为准。具体项目身份与品牌色仍以 `.harness/project.json` 为事实源，工程和测试通则仍以 [`ENGINEERING_RULES.md`](https://github.com/BFTools3666/bifang-web-extension-harness-template/blob/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1/docs/ENGINEERING_RULES.md) 为准。
+本文档是 React Web 成员 Mantine 界面的唯一详细实现规范。[统一 UI 设计契约](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/references/design.md) 以用户提供的规范为首要设计依据，拥有设计方向与样式分层；本文负责具体落地，旧建议与其冲突时以设计契约为准。具体项目身份与品牌色仍以 `.harness/project.json` 为事实源，数据访问与测试通则以 [共用 React 数据访问规范](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md) 和 `react.foundation` 为准。
 
 当前模板声明 Mantine `9.6.3`，并以根级 `MantineProvider`、`createTheme` 和 Mantine CSS variables 为实现基线。升级 Mantine 时必须先核对本文引用的主题、Styles API 和响应式机制；未安装的 `@mantine/form`、`@mantine/notifications`、图标或 DnD 包不是现有能力。
 
@@ -198,7 +198,7 @@ HTTP 基础已生成 `HttpErrorView` 和每个 React 根唯一的 `HttpFeedback`
 - 用户覆盖正文行高为 `1.5` 倍字号、段落间距为 `2` 倍字号、字间距为 `0.12` 倍字号、词间距为 `0.16` 倍字号时，不得丢失内容或功能。
 - 交互目标至少满足 `24 × 24 CSS px`，或具备 WCAG 2.2 允许的间距或其他例外；高频与主要操作优先使用更大目标。
 - 当前界面 locale 必须同步到文档根元素的 `lang`；单独出现的其他语言片段使用局部 `lang`。项目名称、描述和品牌值属于事实源身份文案，默认按原值展示；若产品需要本地化身份，先扩展事实源契约，不得在翻译资源中维护互相冲突的副本。
-- 用户可见文案全部进入 i18next。禁止用字符串拼接组成句子；变量、复数、日期、时间、数字和单位通过完整翻译模板与明确 locale 格式化。产品明确只服务单一 locale 的内部工具是标准豁免场景，不需要逐次论证业务理由；仍要按 [`ENGINEERING_RULES.md`](https://github.com/BFTools3666/bifang-web-extension-harness-template/blob/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1/docs/ENGINEERING_RULES.md) §9 记录范围（哪些页面/组件不接入 i18next）、验证（改用受控本地化文案而非拼接字符串）与恢复条件（产品需要新增 locale 时的接入路径），只是可以省略"为什么单语言合理"的业务论证部分。
+- 用户可见文案全部进入 i18next。禁止用字符串拼接组成句子；变量、复数、日期、时间、数字和单位通过完整翻译模板与明确 locale 格式化。产品明确只服务单一 locale 的内部工具是标准豁免场景，不需要逐次论证业务理由；仍要在项目工程记录（ADR）中记录范围（哪些页面/组件不接入 i18next）、验证（改用受控本地化文案而非拼接字符串）与恢复条件（产品需要新增 locale 时的接入路径），只是可以省略"为什么单语言合理"的业务论证部分。
 - 布局同时验证英文和中文。按钮与标签不写死宽度；受限宽度的界面使用短文案，详细解释进入 helper、帮助或专用设置界面。项目名称、描述和品牌值继续从事实源派生，不复制为翻译常量。
 - 不假定 Mantine 组件或语义元素会自动播报异步变化。未移动焦点的加载结果、提交结果和错误等动态状态必须显式使用 `role="status"`、`role="alert"`、`aria-live` 或等价机制，并验证只播报一次且不会重复。
 - `Button`、`Anchor`、`Switch`、`Checkbox`、菜单项等语义控件必须自己拥有动作；包含这些控件的 Card、Paper、Table 行/单元格或其他父容器不得代理子控件动作，也不得依赖 `stopPropagation` 才维持正确语义。父容器确有独立主动作时为该动作提供单独的可聚焦语义所有者，并分别测试子控件与周围容器区域。
@@ -246,7 +246,7 @@ Web 页面采用以下三类布局，不把同一种居中 Hero 复制到所有�
 
 基础元素按真实职责组织：认证布局与表单辅助、应用 shell、导航、业务正文中的组织上下文、账号菜单、页面标题/操作、加载/空态/错误/恢复面板。使用现有 Mantine 与项目令牌；出现真实复用后提取本地组合，不预建第二套组件库或业务模块。
 
-主界面固定为品牌与持续导航、业务正文中的组织上下文及右侧账号菜单、唯一正文和适用的构建版本页脚。Web 默认左侧包含工作台、组织管理一级分组与底部设置；分组下是组织设置、成员管理和角色管理三个二级菜单，不放账号资料或组织卡片；普通导航及组织切换保留同一外壳、侧栏和账号触发器，切换期间撤下私有正文、草稿、旧菜单及业务弹层。Extension 按宿主使用紧凑导航，不照搬 Web 侧栏。Header 不注入组织上下文，Web 单页仍保留侧栏；其他目标与真实实现差异见[应用接线合同](https://github.com/BFTools3666/bifang-web-extension-harness-template/blob/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1/.agents/skills/web-compose-capabilities/templates/application/wiring.md#当前装配器与目标规范的差异)。
+主界面固定为品牌与持续导航、业务正文中的组织上下文及右侧账号菜单、唯一正文和适用的构建版本页脚。Web 默认左侧包含工作台、组织管理一级分组与底部设置；分组下是组织设置、成员管理和角色管理三个二级菜单，不放账号资料或组织卡片；普通导航及组织切换保留同一外壳、侧栏和账号触发器，切换期间撤下私有正文、草稿、旧菜单及业务弹层。Extension 按宿主使用紧凑导航，不照搬 Web 侧栏。Header 不注入组织上下文，Web 单页仍保留侧栏；其他目标与真实实现的差异以成员当前应用接线为准，逐项登记。
 
 账号菜单固定以头像、昵称和展开指示触发，仅按“切换组织 → 个人设置 → 修改密码 → 分隔线与危险色退出登录”，菜单统一无图标、不重复姓名和邮箱排列，不另列角色、组织管理或加入入口。个人设置属于全局账号，邮箱只读，只支持修改全局昵称；修改密码使用独立弹窗（兼容 /account/password）；昵称保存后刷新可信身份，改密成功按真实合同撤销旧会话并返回登录。左侧组织管理分组下放组织设置、成员管理、角色管理三个子页，各按读取码控制显示和直达；本人邀请在切换组织弹窗，不依赖管理权限。语言与外观继续使用公开 /settings，与个人设置分开，底部入口收起后仍可达。资料不复制为持久档案，切组织不改变个人资料。
 
