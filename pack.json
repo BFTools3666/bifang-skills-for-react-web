@@ -29,6 +29,7 @@
         "check": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "detect": ".agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs",
         "version": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
+        "renderVersion": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "inspectBackend": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs",
         "renderBackend": ".agents/skills/bifang-react-web-app/scripts/workspace.mjs"
       },
