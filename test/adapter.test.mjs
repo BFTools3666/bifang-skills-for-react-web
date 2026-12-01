@@ -77,3 +77,14 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
   fs.writeFileSync(entry, '<!doctype html>');
   assert.deepEqual(collectArtifacts({ route: betaShip }), [betaShip.artifact]);
 });
+
+test('seed uses the shared React version line and toolchain ranges', () => {
+  const read = url => JSON.parse(fs.readFileSync(url, 'utf8'));
+  const catalog = read(new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json', import.meta.url));
+  const seed = read(new URL('../.agents/skills/bifang-react-web-app/assets/seed/package.json', import.meta.url));
+  const declared = { ...seed.dependencies, ...seed.devDependencies };
+  const shared = Object.keys(declared).filter(name => Object.hasOwn(catalog.npm, name));
+  assert.ok(shared.length >= 15);
+  for (const name of shared) assert.equal(declared[name], catalog.npm[name].version, name);
+  assert.deepEqual(seed.engines, catalog.constraints);
+});
