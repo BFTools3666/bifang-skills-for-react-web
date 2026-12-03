@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasPackagedWebConfig, verifyWebArtifacts } from './web-artifact-config.mjs';
 
 const assets = fileURLToPath(new URL('../assets/', import.meta.url));
 const markers = ['package.json', 'index.html', 'vite.config.ts', 'src/main.tsx'];
@@ -76,22 +77,30 @@ export async function version({ root, skillResource }) {
   return manifestVersion(locateMember(root, 'web', markers));
 }
 
-export async function ship({ root, target, stage = 'release', skillResource }) {
+export async function ship({ root, target, stage = 'release', source, skillResource }) {
   if (target !== 'web') throw new Error('Web 交付目标为 web');
   const { locateMember } = await sharedFrontend(skillResource);
   const cwd = locateMember(root, 'web', markers);
   if (stage === 'test' && !existsSync(path.join(cwd, '.env.test'))) throw new Error('Web test 构建需要 .env.test');
   const out = stage === 'test' ? 'dist-test' : stage === 'beta' && existsSync(path.join(cwd, '.env.beta')) ? 'dist-beta' : 'dist';
-  return { cwd, command: 'pnpm', args: ['run', 'build'], artifact: path.join(cwd, out) };
+  return {
+    cwd, command: 'pnpm', args: ['run', 'build'],
+    ...(source === 'commit' ? { prepare: { cwd, command: 'pnpm', args: ['install', '--frozen-lockfile'] } } : {}),
+    ...(hasPackagedWebConfig(cwd) ? { buildOutputEnv: 'BIFANG_WEB_OUTPUT' } : { artifact: path.join(cwd, out) }),
+  };
 }
 
-export function collectArtifacts({ route }) {
-  const directory = route.artifact;
-  if (!lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
-    throw new Error('Web 构建缺少静态目录：' + directory);
+export function collectArtifacts({ route, buildOutput }) {
+  const directory = buildOutput ?? route.artifact;
+  if (!directory || !lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error('Web 构建缺少静态目录' + (directory ? '：' + directory : ''));
   }
   const index = path.join(directory, 'index.html');
   const entry = lstatSync(index, { throwIfNoEntry: false });
   if (!entry?.isFile() || !entry.size) throw new Error('Web 构建缺少有效的入口：' + index);
   return [directory];
+}
+
+export function verifyArtifacts({ route, identity, artifacts }) {
+  return verifyWebArtifacts({ member: route.cwd, stage: identity.stage, artifacts });
 }

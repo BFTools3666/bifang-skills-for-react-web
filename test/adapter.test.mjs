@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, collectArtifacts, inspectBackend, renderBackend, ship, validateOptions, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
+import { check, collectArtifacts, inspectBackend, renderBackend, ship, validateOptions, verifyArtifacts, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = pathToFileURL(path.resolve(
@@ -65,6 +65,9 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
   assert.equal(path.basename(betaShip.artifact), 'dist-beta');
   const releaseShip = await ship({ root: dir, target: 'web', stage: 'release', skillResource });
   assert.equal(path.basename(releaseShip.artifact), 'dist');
+  assert.equal(releaseShip.prepare, undefined);
+  const commitShip = await ship({ root: dir, target: 'web', stage: 'release', source: 'commit', skillResource });
+  assert.deepEqual(commitShip.prepare, { cwd: dir, command: 'pnpm', args: ['install', '--frozen-lockfile'] });
   fs.rmSync(path.join(dir, '.env.beta'));
   const legacy = await ship({ root: dir, target: 'web', stage: 'beta', skillResource });
   assert.equal(legacy.artifact, releaseShip.artifact);
@@ -76,6 +79,62 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
   assert.throws(() => collectArtifacts({ route: betaShip }), /缺少有效的入口/u);
   fs.writeFileSync(entry, '<!doctype html>');
   assert.deepEqual(collectArtifacts({ route: betaShip }), [betaShip.artifact]);
+  assert.deepEqual(collectArtifacts({ route: releaseShip, buildOutput: betaShip.artifact }), [betaShip.artifact]);
+});
+
+test('React Web verifies packaged runtime config and legacy bindings from the final site', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-web-artifacts-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const artifacts = [path.join(root, 'archived-site')];
+  const verify = () => verifyArtifacts({ root, route: { cwd: root }, identity: { stage: 'release' }, artifacts });
+  const writeProfile = api => fs.writeFileSync(path.join(root, '.env.release'), 'VITE_APP_ENV=release\nVITE_API_BASE_URL=' + api + '\n');
+  const entry = '<script type="module" src="/portal/assets/main.js"></script>';
+  const writeHtml = html => fs.writeFileSync(path.join(artifacts[0], 'index.html'), html + entry);
+  const writeScript = (file, body) => fs.writeFileSync(path.join(artifacts[0], 'assets', file), body);
+  const packaged = (appEnv, apiBaseUrl) => '<meta content="' +
+    encodeURIComponent(JSON.stringify({ appEnv, apiBaseUrl })) + '" name="bifang-web-config">';
+  const production = 'https://api.example.test';
+  const loopback = 'http://127.0.0.1:8080';
+
+  fs.mkdirSync(path.join(artifacts[0], 'assets'), { recursive: true });
+  writeProfile(production);
+  writeScript('main.js', 'import{config}from"./config.js";globalThis.config=config;');
+  writeScript('config.js', 'export const config=document.querySelector("meta[name=bifang-web-config]").content;');
+  writeHtml(packaged('release', production));
+  assert.deepEqual(verify(), { method: 'packaged-runtime-config', stage: 'release', apiBaseUrl: production,
+    configurationFile: '.env.release' });
+  writeHtml(packaged('release', loopback));
+  assert.throws(verify, /实际 API 地址/u);
+  writeHtml(packaged('dev', production));
+  assert.throws(verify, /阶段/u);
+
+  writeProfile(loopback);
+  writeHtml(packaged('release', loopback));
+  assert.equal(verify().apiBaseUrl, loopback);
+  writeProfile('');
+  writeHtml(packaged('release', ''));
+  assert.equal(verify().apiBaseUrl, '');
+
+  writeProfile(production);
+  writeHtml('');
+  writeScript('config.js', 'export const config={appEnv:"release",apiBaseUrl:"https://api.example.test"};');
+  writeScript('stale.js', 'export const config={appEnv:"dev",apiBaseUrl:"http://127.0.0.1:8080"};');
+  assert.equal(verify().method, 'legacy-runtime-binding');
+  fs.writeFileSync(path.join(root, '.env.release'), 'VITE_APP_ENV=dev\nVITE_API_BASE_URL=' + production + '\n');
+  writeScript('config.js', 'export const config={appEnv:"dev",apiBaseUrl:"https://api.example.test"};');
+  assert.throws(verify, /运行阶段与本次/u);
+  writeProfile(production);
+  writeScript('config.js', 'export const config={appEnv:"release",apiBaseUrl:"http://127.0.0.1:8080"};');
+  writeScript('stale.js', 'export const config={appEnv:"release",apiBaseUrl:"https://api.example.test"};');
+  assert.throws(verify, /无法从 Web 静态制品的入口脚本验证/u);
+  writeScript('config.js', 'export const docs="https://api.example.test";');
+  assert.throws(verify, /无法从 Web 静态制品的入口脚本验证/u);
+  writeProfile('');
+  fs.writeFileSync(path.join(root, '.env.dev'), 'VITE_API_BASE_URL=' + loopback + '\n');
+  writeScript('config.js', 'export const request=()=>fetch("http://127.0.0.1:8080");');
+  assert.throws(verify, /无法从 Web 静态制品的入口脚本验证/u);
+  fs.rmSync(path.join(artifacts[0], 'assets', 'config.js'));
+  assert.throws(verify, /缺少脚本/u);
 });
 
 test('seed uses the shared React version line and toolchain ranges', () => {

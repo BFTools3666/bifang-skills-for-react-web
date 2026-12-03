@@ -10,9 +10,13 @@ if (!['test', 'beta', 'release'].includes(stage)) throw new Error('Web 构建的
 const profile = '.env.' + stage;
 const settings = parseEnv(readFileSync(new URL('../' + profile, import.meta.url), 'utf8'));
 if (settings.VITE_APP_ENV !== stage) throw new Error(profile + ' 的 VITE_APP_ENV 应为 ' + stage);
-createAppConfig({ appEnv: settings.VITE_APP_ENV, apiBaseUrl: settings.VITE_API_BASE_URL,
+const config = createAppConfig({ appEnv: settings.VITE_APP_ENV, apiBaseUrl: settings.VITE_API_BASE_URL,
   logLevel: settings.VITE_LOG_LEVEL, requestTimeoutMs: settings.VITE_REQUEST_TIMEOUT_MS });
 const publicSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => key.startsWith('VITE_')));
+const packagedConfig = encodeURIComponent(JSON.stringify({
+  appEnv: config.environment, apiBaseUrl: config.apiBaseUrl,
+  logLevel: config.logLevel, requestTimeoutMs: String(config.requestTimeoutMs),
+}));
 
 const time = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai', year: '2-digit', month: '2-digit', day: '2-digit',
@@ -27,7 +31,8 @@ const windows = process.platform === 'win32';
 const command = windows ? ['pnpm', ...args].join(' ') : 'pnpm';
 const result = spawnSync(command, windows ? [] : args, {
   cwd: root, stdio: 'inherit', shell: windows,
-  env: { ...process.env, ...publicSettings, BIFANG_STAGE: stage, VITE_BUILD_VERSION: version },
+  env: { ...process.env, ...publicSettings, BIFANG_STAGE: stage,
+    BIFANG_WEB_CONFIG: packagedConfig, VITE_BUILD_VERSION: version },
 });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

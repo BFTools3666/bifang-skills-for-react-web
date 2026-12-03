@@ -2,8 +2,17 @@ import react from "@vitejs/plugin-react"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import { defineConfig } from "vite"
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   plugins: [
+    {
+      name: "bifang-web-config",
+      apply: "build",
+      transformIndexHtml: () => {
+        const config = process.env.BIFANG_WEB_CONFIG
+        if (!config) throw new Error("Run pnpm run build to prepare the Web runtime configuration")
+        return [{ tag: "meta", attrs: { name: "bifang-web-config", content: config }, injectTo: "head-prepend" }]
+      }
+    },
     tanstackRouter({
       target: "react",
       routesDirectory: "./src/routes",
@@ -14,7 +23,8 @@ export default defineConfig(({ mode }) => ({
     react()
   ],
   build: {
-    outDir: ["test", "beta"].includes(mode) ? "dist-" + mode : "dist",
+    outDir: (command === "build" && process.env.BIFANG_WEB_OUTPUT) ||
+      (["test", "beta"].includes(mode) ? "dist-" + mode : "dist"),
     sourcemap: false,
     rolldownOptions: {
       treeshake:

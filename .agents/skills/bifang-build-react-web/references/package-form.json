@@ -7,11 +7,11 @@
       "value": "web",
       "label": "Vite 静态站点",
       "workflow": "ship",
-      "guidance": "Harness 收集 test 的 dist-test/、beta 的 dist-beta/ 或 release 的 dist/。从最终静态目录按部署基址验证入口和资源加载。"
+      "guidance": "新版模板写入本次空输出目录。固定输出入口通常为 test 的 dist-test/、beta 的 dist-beta/ 或 release 的 dist/。Harness 从归档副本核对入口、阶段和公开 API 配置。"
     }
   ],
   "confirmations": [
     "回填站点部署基址，以及该项目需要的 SPA 路由回退规则。",
-    "从 .env.test、.env.beta 或 .env.release 核对本次 API BaseURL 和公开的构建变量。沿用旧入口的项目以实际输出目录为准。"
+    "从 .env.test、.env.beta 或 .env.release 核对本次 API BaseURL 和公开的构建变量。正式远程 API 使用 HTTPS，同机服务可明确配置本机回环地址。"
   ]
 }
