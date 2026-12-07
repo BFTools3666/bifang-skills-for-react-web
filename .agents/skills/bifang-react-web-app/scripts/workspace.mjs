@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasPackagedWebConfig, verifyWebArtifacts } from './web-artifact-config.mjs';
@@ -29,7 +29,13 @@ export async function renderBackend({ root, baseUrls, skillResource }) {
 
 export async function initialize(context) {
   const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
-  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'web', 'VITE', assets);
+  const { serverMode, adapterId } = context.backend;
+  // The shared create overlay also installs the legacy Go HTTP contract.
+  const seedContext = serverMode === 'create' && adapterId !== undefined && adapterId !== 'go-server.adapter'
+    ? { ...context, backend: { ...context.backend, serverMode: 'existing' } }
+    : context;
+  const { member, id, brand, manifest } = initializeFrontend(seedContext, 'web', 'VITE', assets);
+  if (serverMode === 'create') appendFileSync(path.join(member, '.env.dev'), 'VITE_WORKSPACE_API_PROXY=1\n');
   const publicDirectory = path.join(member, 'public');
   mkdirSync(publicDirectory, { recursive: true });
   for (const name of ['logo.png', 'favicon.png']) {

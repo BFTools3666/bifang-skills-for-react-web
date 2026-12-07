@@ -1,8 +1,33 @@
 import react from "@vitejs/plugin-react"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
-import { defineConfig } from "vite"
+import { defineConfig, loadEnv, type ServerOptions } from "vite"
+import { createAppConfig } from "./src/config/environment.schema.ts"
+import { WORKSPACE_API_PREFIX } from "./src/config/workspaceApi.ts"
 
-export default defineConfig(({ mode, command }) => ({
+function workspaceApiServer(mode: string): ServerOptions | undefined {
+  if (mode !== "dev") return undefined
+  const env = loadEnv(mode, process.cwd())
+  if (env.VITE_WORKSPACE_API_PROXY !== "1") return undefined
+  const { apiBaseUrl } = createAppConfig({
+    appEnv: env.VITE_APP_ENV,
+    apiBaseUrl: env.VITE_API_BASE_URL,
+    logLevel: env.VITE_LOG_LEVEL,
+    requestTimeoutMs: env.VITE_REQUEST_TIMEOUT_MS
+  })
+  if (!apiBaseUrl) throw new Error("VITE_API_BASE_URL is required for the Workspace API proxy")
+  return {
+    proxy: {
+      [WORKSPACE_API_PREFIX + "/"]: {
+        target: apiBaseUrl,
+        changeOrigin: true,
+        rewrite: (requestPath) => requestPath.slice(WORKSPACE_API_PREFIX.length)
+      }
+    }
+  }
+}
+
+export default defineConfig(({ mode, command, isPreview }) => ({
+  server: command === "serve" && !isPreview ? workspaceApiServer(mode) : undefined,
   plugins: [
     {
       name: "bifang-web-config",

@@ -1,6 +1,6 @@
 ---
 name: bifang-react-web-app
-description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web 工程，按独立前端、现有服务或同项目 Go 服务落地环境与运行入口。
+description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web 工程，按独立前端、现有服务或同 Workspace 的 Go 或 Rust 服务落地环境与运行入口。
 ---
 
 # React Web 开发入口
@@ -9,7 +9,7 @@ description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web �
 
 在 React Web 成员运行 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test` 和 `pnpm dev`。源码发布后，通过 Harness `build` 构建静态站点并获取最终交付目录。
 
-通过成员的 `.env.dev`、`.env.test`、`.env.beta`、`.env.release` 管理公开配置。联机应用分别配置 beta 与正式服务。自建 Go 服务的传输适配与健康读取入口在 `src/data/api/`。前端服务使用可信接口契约和独立领域模块。
+通过成员的 `.env.dev`、`.env.test`、`.env.beta`、`.env.release` 管理公开配置。联机应用分别配置 beta 与正式服务。接入同 Workspace 后端时，用 `src/data/api/` 下的 HTTP 客户端发出相对 API 请求。开发服务器把同源 API 请求代理到 `.env.dev` 的 `VITE_API_BASE_URL`。Go 服务使用 Go 传输适配，Rust 服务使用通用 HTTP 客户端。页面与业务模块按后端实际接口合同解析响应。
 
 Logo 和 favicon 从项目能力地图的 `ui.identity` 取得。核对 `public/logo.png`、`public/favicon.png` 及应用与 HTML 的引用。
 

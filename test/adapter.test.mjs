@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { check, collectArtifacts, inspectBackend, renderBackend, ship, validateOptions, verifyArtifacts, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
+import { check, collectArtifacts, initialize, inspectBackend, renderBackend, ship, validateOptions, verifyArtifacts, version } from '../.agents/skills/bifang-react-web-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-react-web-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/scripts/frontend.mjs', import.meta.url);
@@ -132,6 +132,41 @@ test('React Web verifies packaged runtime config and legacy bindings from the fi
   assert.throws(verify, /无法从 Web 静态制品的入口脚本验证/u);
   fs.rmSync(path.join(artifacts[0], 'assets', 'config.js'));
   assert.throws(verify, /缺少脚本/u);
+});
+
+test('Web initializes the selected Workspace HTTP transport and keeps the proxy after a backend URL update', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-web-backend-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dev = 'http://127.0.0.1:8099';
+  const cases = [
+    { id: 'go', serverMode: 'create', adapterId: 'go-server.adapter', go: true },
+    { id: 'rust', serverMode: 'create', adapterId: 'rust-server.adapter', go: false },
+    { id: 'legacy', serverMode: 'create', go: true },
+    { id: 'external', serverMode: 'existing', go: false },
+    { id: 'offline', serverMode: 'none', go: false },
+  ];
+  for (const { id, serverMode, adapterId, go } of cases) {
+    const destination = path.join(root, id);
+    const baseUrls = serverMode === 'none' ? {} : { dev };
+    const result = await initialize({ root: destination, skillResource, options: {},
+      identity: { projectId: id, nameZh: '示例', nameEn: 'Example' },
+      backend: { serverMode, adapterId, baseUrls }, scaffoldIcon: () => Buffer.from('fixture') });
+    const member = path.join(destination, result.member);
+    const read = file => fs.readFileSync(path.join(member, file), 'utf8');
+    assert.equal(result.serverMode, serverMode, id);
+    assert.equal(read('src/data/api/client/httpRuntime.ts').includes('requestGoTransport'), go, id);
+    assert.equal(fs.existsSync(path.join(member, 'src/data/api/client/goTransport.ts')), go, id);
+    assert.equal(/^VITE_WORKSPACE_API_PROXY=1$/mu.test(read('.env.dev')), serverMode === 'create', id);
+    assert.ok(read('.env.dev').split('\n').includes('VITE_API_BASE_URL=' + (baseUrls.dev ?? '')), id);
+    assert.doesNotMatch(read('.env.release'), /^VITE_WORKSPACE_API_PROXY=1$/mu, id);
+    if (serverMode === 'create') {
+      const updated = 'http://127.0.0.1:9100';
+      const [edit] = await renderBackend({ root: member, baseUrls: { dev: updated }, skillResource });
+      assert.equal(edit.path, '.env.dev');
+      assert.match(edit.content, /^VITE_WORKSPACE_API_PROXY=1$/mu);
+      assert.ok(edit.content.split('\n').includes('VITE_API_BASE_URL=' + updated));
+    }
+  }
 });
 
 test('seed uses the shared React version line and toolchain ranges', () => {

@@ -1,6 +1,6 @@
 ---
 name: bifang-react-web-app
-description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入路由、主题、语言和类型化 HTTP，支持独立前端、现有 API 或同项目 Go 服务。
+description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入路由、主题、语言和类型化 HTTP，支持独立前端、现有 API 和同 Workspace 的 Go 或 Rust 服务。
 ---
 
 # React Web 工程接线
@@ -10,7 +10,7 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 - Logo 和 favicon 由 Harness `ui.identity` 提供，在成员的 `public/logo.png` 与 `public/favicon.png` 接线。
 - 创建表单的 `webFeatures` 默认空白页面。选了身份认证接入时加上 `--select react-web.identity-session`，按已确认的认证接口在 Web 成员中实现登录和会话。
 - 需要列表、数据表格或搜索结果页时，选择 [`react-web.list-view`](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/SKILL.md)，复用成员内的 Mantine `DataGrid`。
-- Web 按成员的 `.env.dev`、`.env.test`、`.env.beta` 和 `.env.release` 读取 `VITE_API_BASE_URL`。本地模式留空，连接同批创建的 Go 服务时启用 Go HTTP 响应适配。
+- Web 按成员的 `.env.dev`、`.env.test`、`.env.beta` 和 `.env.release` 读取 `VITE_API_BASE_URL`，本地离线模式留空。接入同 Workspace 后端时，Go Server 使用 Go HTTP 适配，Rust Server 使用通用 HTTP 客户端。两者开发时都经 Vite 同源代理访问 `.env.dev` 中的后端。使用阶段配置中的 API 地址部署测试、预发布和生产站点。
 - 在成员目录使用 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`、`pnpm dev`。创建保留空的产品路由、主题和语言骨架，可在此基础上接入需求。
 - 发布后由 Harness `build` 调用成员构建脚本并收集静态站点。页面显示的构建时刻为上海时区 `YYMMDDHHMMSS`。Git 发布版本取该成员 `package.json.version`。
 
