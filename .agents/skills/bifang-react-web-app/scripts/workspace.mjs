@@ -29,12 +29,8 @@ export async function renderBackend({ root, baseUrls, skillResource }) {
 
 export async function initialize(context) {
   const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
-  const { serverMode, adapterId } = context.backend;
-  // The shared create overlay also installs the legacy Go HTTP contract.
-  const seedContext = serverMode === 'create' && adapterId !== undefined && adapterId !== 'go-server.adapter'
-    ? { ...context, backend: { ...context.backend, serverMode: 'existing' } }
-    : context;
-  const { member, id, brand, manifest } = initializeFrontend(seedContext, 'web', 'VITE', assets);
+  const { serverMode } = context.backend;
+  const { member, id, brand, manifest } = initializeFrontend(context, 'web', 'VITE', assets);
   if (serverMode === 'create') appendFileSync(path.join(member, '.env.dev'), 'VITE_WORKSPACE_API_PROXY=1\n');
   const publicDirectory = path.join(member, 'public');
   mkdirSync(publicDirectory, { recursive: true });

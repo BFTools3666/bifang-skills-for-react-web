@@ -139,13 +139,13 @@ test('Web initializes the selected Workspace HTTP transport and keeps the proxy 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const dev = 'http://127.0.0.1:8099';
   const cases = [
-    { id: 'go', serverMode: 'create', adapterId: 'go-server.adapter', go: true },
-    { id: 'rust', serverMode: 'create', adapterId: 'rust-server.adapter', go: false },
-    { id: 'legacy', serverMode: 'create', go: true },
-    { id: 'external', serverMode: 'existing', go: false },
-    { id: 'offline', serverMode: 'none', go: false },
+    { id: 'go', serverMode: 'create', adapterId: 'go-server.adapter', health: true },
+    { id: 'rust', serverMode: 'create', adapterId: 'rust-server.adapter', health: true },
+    { id: 'legacy', serverMode: 'create', health: true },
+    { id: 'external', serverMode: 'existing', health: false },
+    { id: 'offline', serverMode: 'none', health: false },
   ];
-  for (const { id, serverMode, adapterId, go } of cases) {
+  for (const { id, serverMode, adapterId, health } of cases) {
     const destination = path.join(root, id);
     const baseUrls = serverMode === 'none' ? {} : { dev };
     const result = await initialize({ root: destination, skillResource, options: {},
@@ -154,8 +154,9 @@ test('Web initializes the selected Workspace HTTP transport and keeps the proxy 
     const member = path.join(destination, result.member);
     const read = file => fs.readFileSync(path.join(member, file), 'utf8');
     assert.equal(result.serverMode, serverMode, id);
-    assert.equal(read('src/data/api/client/httpRuntime.ts').includes('requestGoTransport'), go, id);
-    assert.equal(fs.existsSync(path.join(member, 'src/data/api/client/goTransport.ts')), go, id);
+    assert.doesNotMatch(read('src/data/api/client/httpRuntime.ts'), /fetch:/u, id);
+    assert.equal(fs.existsSync(path.join(member, 'src/data/api/system.ts')), health, id);
+    assert.ok(read('src/config/environment.schema.ts').includes('const REMOTE_API_REQUIRED = ' + (serverMode !== 'none') + '\n'), id);
     assert.equal(/^VITE_WORKSPACE_API_PROXY=1$/mu.test(read('.env.dev')), serverMode === 'create', id);
     assert.ok(read('.env.dev').split('\n').includes('VITE_API_BASE_URL=' + (baseUrls.dev ?? '')), id);
     assert.doesNotMatch(read('.env.release'), /^VITE_WORKSPACE_API_PROXY=1$/mu, id);
