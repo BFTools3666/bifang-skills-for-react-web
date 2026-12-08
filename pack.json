@@ -9,7 +9,7 @@
   "capabilities": [
     {
       "id": "react-web.adapter",
-      "keywords": ["React Web", "Vite", "Mantine", "Web 前端", "网站", "管理后台"],
+      "keywords": ["React Web", "Vite", "Mantine", "Web 前端", "网站", "管理后台", "更新管理端", "整包上传", "应用更新"],
       "title": "React Web 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-react-web-app/SKILL.md",

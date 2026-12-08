@@ -10,6 +10,7 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 - Logo 和 favicon 由 Harness `ui.identity` 提供，在成员的 `public/logo.png` 与 `public/favicon.png` 接线。
 - 创建表单的 `webFeatures` 默认空白页面。选了身份认证接入时加上 `--select react-web.identity-session`，按已确认的认证接口在 Web 成员中实现登录和会话。
 - 需要列表、数据表格或搜索结果页时，选择 [`react-web.list-view`](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/web-implement-list-view/SKILL.md)，复用成员内的 Mantine `DataGrid`。
+- 维护已有更新后台时，按 [更新管理端](references/update-admin.md) 对接项目的上传、发布与撤回入口。
 - Web 按成员的 `.env.dev`、`.env.test`、`.env.beta` 和 `.env.release` 读取 `VITE_API_BASE_URL`，本地离线模式留空。接入同 Workspace 后端时，Go Server 使用 Go HTTP 适配，Rust Server 使用通用 HTTP 客户端。两者开发时都经 Vite 同源代理访问 `.env.dev` 中的后端。使用阶段配置中的 API 地址部署测试、预发布和生产站点。
 - 数据库由后端成员选择。Web 保留空白的产品路由、主题和语言骨架，按下游项目已确认的接口合同实现业务页面。
 - 在成员目录使用 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`、`pnpm dev`。

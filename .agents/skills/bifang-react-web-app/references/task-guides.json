@@ -1,0 +1,6 @@
+[
+  {
+    "file": "references/update-admin.md",
+    "triggers": ["应用更新", "整包升级", "整包上传", "安装包上传", "更新管理端", "发布草稿"]
+  }
+]

@@ -16,3 +16,5 @@ Logo 和 favicon 从项目能力地图的 `ui.identity` 取得。核对 `public/
 项目启用列表能力时，从本地能力地图打开 `react-web.list-view`，使用成员内的 Mantine `DataGrid` 实施列表与表格。
 
 项目启用身份认证接入时，从本地能力地图打开 `react-web.identity-session`，按已确认的认证接口实现登录和会话。
+
+项目已有更新管理端时，按 [更新管理端](https://github.com/BFTools3666/bifang-skills-for-react-web/blob/main/.agents/skills/bifang-react-web-app/references/update-admin.md) 对接实际接口。
