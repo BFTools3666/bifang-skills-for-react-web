@@ -156,16 +156,16 @@ test('Web initializes the selected Workspace HTTP transport and keeps the proxy 
     assert.equal(result.serverMode, serverMode, id);
     assert.doesNotMatch(read('src/data/api/client/httpRuntime.ts'), /fetch:/u, id);
     assert.equal(fs.existsSync(path.join(member, 'src/data/api/system.ts')), health, id);
-    assert.ok(read('src/config/environment.schema.ts').includes('const REMOTE_API_REQUIRED = ' + (serverMode !== 'none') + '\n'), id);
+    assert.ok(read('src/config/environment.schema.ts').split(/\r?\n/u).includes('const REMOTE_API_REQUIRED = ' + (serverMode !== 'none')), id);
     assert.equal(/^VITE_WORKSPACE_API_PROXY=1$/mu.test(read('.env.dev')), serverMode === 'create', id);
-    assert.ok(read('.env.dev').split('\n').includes('VITE_API_BASE_URL=' + (baseUrls.dev ?? '')), id);
+    assert.ok(read('.env.dev').split(/\r?\n/u).includes('VITE_API_BASE_URL=' + (baseUrls.dev ?? '')), id);
     assert.doesNotMatch(read('.env.release'), /^VITE_WORKSPACE_API_PROXY=1$/mu, id);
     if (serverMode === 'create') {
       const updated = 'http://127.0.0.1:9100';
       const [edit] = await renderBackend({ root: member, baseUrls: { dev: updated }, skillResource });
       assert.equal(edit.path, '.env.dev');
       assert.match(edit.content, /^VITE_WORKSPACE_API_PROXY=1$/mu);
-      assert.ok(edit.content.split('\n').includes('VITE_API_BASE_URL=' + updated));
+      assert.ok(edit.content.split(/\r?\n/u).includes('VITE_API_BASE_URL=' + updated));
     }
   }
 });
