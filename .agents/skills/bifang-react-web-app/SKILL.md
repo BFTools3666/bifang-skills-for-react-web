@@ -5,6 +5,8 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 
 # React Web 工程接线
 
+涉及前后台刷新、响应式或视觉回归时按[浏览器生命周期与渲染检查](references/browser-lifecycle.md)接线。
+
 - [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md) 定义组件、状态与验证。Vite 工程使用下列接线。
 - 创建选择 `react-web.adapter`。下游 Web 成员为 `<projectId>_web`，前端依赖在此目录安装。
 - Logo 和 favicon 由 Harness `ui.identity` 提供，在成员的 `public/logo.png` 与 `public/favicon.png` 接线。
