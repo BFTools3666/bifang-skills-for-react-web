@@ -156,7 +156,7 @@
 
 ### 标准账号与列表组件
 
-- `src/pagination/DataGrid.tsx` 是可复用中性网格，必填稳定 listId、作用域 scope 和 rowId，传入本地完整集合或已校验远端页，不附带示例记录。列声明 value/render、排序白名单、筛选选项和长值策略；复用现有列显隐/键盘宽度调整及 ListFooter。宽度偏好作为容器内比例，不能把 totalWidth 设置成表格像素宽度。`ListSurface.minWidth` 仅保留旧调用的类型兼容，不再撑开容器。
+- `src/pagination/DataGrid.tsx` 是可复用中性网格，必填稳定 listId、作用域 scope 和 rowId，传入本地完整集合或已校验远端页，不附带示例记录。列声明 value/render、排序白名单、筛选选项和长值策略；复用现有列显隐/键盘宽度调整及 ListFooter。宽度偏好作为容器内比例，不能把 totalWidth 设置成表格像素宽度。
 - 本地模式按当前条件 memo 派生当前页，以业务 id 打破相同值的平局；远端模式由调用方持有 GridQuery/change，并使用 Router/Query 及可信服务排序，不能再对单页本地搜索或排序。search/filters/sort/pageSize 原子重置页码，只有成功且非加载/刷新/placeholder/错误才能纠页。Grid 不自行请求、缓存或定时刷新；请求去重、取消和迟到响应隔离由原有数据拥有者完成。
 - 默认多选，可切换 single/none。全选和半选仅面向当前页可选行；page 模式在页码和条件改变时清空，query 模式保留跨页 id 并在 scope/搜索/筛选变化时清空。刷新后裁剪当前页或本地全集的失效 id；远端跨页未知 id 的有效性由批量动作服务端重新核对。scope 必须稳定隔离账号、组织和列表，不以显示标题代替业务身份。
 - 行不可选时用 rowSelectionDisabledReason 提供实际原因，控件通过可访问描述关联就近说明；全局不可选可提供 selectionDisabledReason。按实际列数和字号观察可用宽度，控件不足以容纳时自动回流；字号探针与 ResizeObserver 随组件卸载清理。表头过高时在粘滞区域内纵向查看，不遮住全部数据；行焦点的滚动留白依据实际表头高度更新。
