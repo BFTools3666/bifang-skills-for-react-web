@@ -5,7 +5,7 @@ description: 在毕方 Harness 中创建或核对 React、Vite 与 Mantine Web �
 
 # React Web 开发入口
 
-涉及前后台刷新、响应式或视觉回归时按[浏览器生命周期与渲染检查](browser-lifecycle.md)接线。
+涉及自定义元素的首次事件、前后台刷新、响应式或视觉回归时按[浏览器生命周期与渲染检查](browser-lifecycle.md)接线。
 
 组件、状态与验证遵循 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)。
 
