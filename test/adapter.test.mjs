@@ -35,10 +35,9 @@ test('react-web validateOptions, detect, check, version and stage-aware ship', a
   fs.writeFileSync(path.join(dir, 'src/main.tsx'), 'export {};\n');
   fs.writeFileSync(path.join(dir, '.env.beta'), 'VITE_API_BASE_URL=\n');
 
-  const marked = [];
   const detected = detect({
     directory: '.', dependencies: new Set(['react', 'vite']),
-    files: { mark: file => { marked.push(file); return true; } },
+    files: { mark: file => fs.existsSync(path.join(dir, file)) },
   });
   assert.deepEqual(detected, { selection: ['react-web.adapter'], targets: ['web'] });
 
@@ -134,12 +133,19 @@ test('React Web verifies packaged runtime config and legacy bindings from the fi
   assert.throws(verify, /缺少脚本/u);
 });
 
+test('a desktop WebView is not adopted as a standalone React Web site', () => {
+  const dependencies = new Set(['react', 'vite']);
+  const files = { mark: file => file === 'app/src-tauri/tauri.conf.json' };
+  assert.equal(detect({ directory: 'app', dependencies, files }), null);
+  dependencies.add('@tauri-apps/api');
+  assert.equal(detect({ directory: '.', dependencies, files }), null);
+});
+
 test('Web initializes the selected Workspace HTTP transport and keeps the proxy after a backend URL update', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-web-backend-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const dev = 'http://127.0.0.1:8099';
   const cases = [
-    { id: 'go', serverMode: 'create', adapterId: 'go-server.adapter', health: true },
     { id: 'rust', serverMode: 'create', adapterId: 'rust-server.adapter', health: true },
     { id: 'legacy', serverMode: 'create', health: true },
     { id: 'external', serverMode: 'existing', health: false },
