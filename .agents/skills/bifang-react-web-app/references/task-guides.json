@@ -1,5 +1,10 @@
 [
   {
+    "file": "references/browser-library-loading.md",
+    "topics": ["npm 库", "npm库"],
+    "triggers": ["复用 npm 库", "npm 库复用", "npm 现有库", "npm 库替换手写逻辑", "npm library reuse", "现有 npm 库", "npm 库选型", "使用 npm 库", "npm 库按需加载", "浏览器依赖兼容性", "首屏依赖体积", "已有 npm 库", "npm 依赖复用", "npm 选型", "npm 包复用"]
+  },
+  {
     "file": "references/update-admin.md",
     "triggers": ["应用更新", "应用升级", "升级逻辑", "首发整包", "整包更新", "强制更新", "强制升级", "强更", "OTA", "整包升级", "整包上传", "安装包上传", "更新管理端", "发布草稿"]
   },
