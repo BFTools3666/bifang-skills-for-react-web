@@ -5,6 +5,8 @@ description: 创建或维护 React、Vite、Mantine Web 应用时使用。接入
 
 # React Web 工程接线
 
+复用 npm 库时，按[浏览器兼容性与按需加载](references/browser-library-loading.md)对比生产构建的静态依赖和实际请求。
+
 定时器按绝对期限分段唤醒时，合并页面恢复和到期回调。涉及前后台刷新、自定义元素的首次事件、响应式或视觉回归时，按[浏览器生命周期与渲染检查](references/browser-lifecycle.md)接线。
 
 - [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md) 定义组件、状态与验证。Vite 工程使用下列接线。
